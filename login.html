@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CGPA Calculator</title>
+    <style>
+        /* Dark Mode UI */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #121212 0%, #1e1e2f 100%);
+            color: #e0e0e0;
+        }
+        
+        /* Centered dark cards with proper spacing and shadows */
+        .card {
+            background: #1e1e1e;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            border: 1px solid #333;
+            /* Smooth hover effects */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+        
+        h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #bb86fc; /* Purple accent */
+            font-weight: 700;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #aaaaaa;
+            font-weight: 600;
+        }
+        
+        /* Dark input fields */
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #2c2c2c;
+            color: #ffffff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #bb86fc;
+            box-shadow: 0 0 8px rgba(187, 134, 252, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #bb86fc 0%, #7c4dff 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: opacity 0.3s, transform 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        
+        #error-msg {
+            color: #cf6679; /* Dark mode error red */
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Student Login</h2>
+        <div class="input-group">
+            <label for="username">Student Name</label>
+            <input type="text" id="username" placeholder="Enter your name">
+        </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+        <button onclick="login()">Login</button>
+        <div id="error-msg"></div>
+    </div>
+
+    <script>
+        function login() {
+            // Use only basic JS variables
+            let user = document.getElementById("username").value;
+            let pass = document.getElementById("password").value;
+            let errorMsg = document.getElementById("error-msg");
+
+            // Reset error message initially
+            errorMsg.innerText = "";
+
+            // Simple logic: Ensure fields are not empty using if/else
+            if (user === "" || pass === "") {
+                errorMsg.innerText = "Please fill in all fields.";
+                return; // Stop execution
+            }
+
+            // Password rules: must contain alphabets, numbers, and special chars
+            let hasAlphabet = false;
+            let hasNumber = false;
+            let hasSpecial = false;
+            let specialChars = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+            // Use only basic loop to inspect characters
+            for (let i = 0; i < pass.length; i++) {
+                let char = pass[i];
+                
+                if ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z')) {
+                    hasAlphabet = true;
+                } else if (char >= '0' && char <= '9') {
+                    hasNumber = true;
+                } else {
+                    let isSpecial = false;
+                    for (let j = 0; j < specialChars.length; j++) {
+                        if (char === specialChars[j]) {
+                            isSpecial = true;
+                            break;
+                        }
+                    }
+                    if (isSpecial === true) {
+                        hasSpecial = true;
+                    }
+                }
+            }
+
+            // Validate using basic JavaScript (if/else)
+            if (hasAlphabet === true && hasNumber === true && hasSpecial === true) {
+                localStorage.setItem("studentName", user);
+                window.location.href = "subjects.html";
+            } else {
+                errorMsg.innerText = "Password must contain alphabets, numbers, and special characters.";
+            }
+        }
+    </script>
+</body>
+</html>

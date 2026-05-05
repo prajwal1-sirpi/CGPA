@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator</title>
+    <style>
+        /* Simple clean design with centered layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+        h2 {
+            color: #333333;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #1976D2;
+        }
+        /* Result styling */
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+        }
+        .result-item {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #444;
+        }
+        .result-item span {
+            font-weight: bold;
+            color: #1565C0;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h2>CGPA Calculator</h2>
+        
+        <!-- Step 1: Ask user to enter number of subjects -->
+        <div class="input-group">
+            <label for="num-subjects">Number of Subjects</label>
+            <input type="number" id="num-subjects" placeholder="E.g. 5" min="1">
+        </div>
+        
+        <button onclick="startCalculation()">Enter Marks & Calculate</button>
+        
+        <!-- Output: Display Total Marks, CGPA, Grade on same page -->
+        <div id="result" class="result-box">
+            <div class="result-item">Total Marks: <span id="out-marks">0</span></div>
+            <div class="result-item">CGPA: <span id="out-cgpa">0.00</span></div>
+            <div class="result-item">Grade: <span id="out-grade">-</span></div>
+        </div>
+    </div>
+
+    <script>
+        function startCalculation() {
+            // Step 1: Get the number of subjects from input field
+            let numSubjectsInput = document.getElementById("num-subjects").value;
+            let numSubjects = parseInt(numSubjectsInput);
+            
+            // Validate input
+            if (isNaN(numSubjects) || numSubjects <= 0) {
+                alert("Please enter a valid number of subjects greater than 0.");
+                return;
+            }
+
+            let totalMarks = 0;
+
+            // Step 2: Use a loop to input marks one by one using prompt()
+            for (let i = 1; i <= numSubjects; i++) {
+                let inputString = prompt("Enter marks for Subject " + i + " (0 to skip, >100 to stop):");
+                
+                // If user clicks cancel on the prompt, we stop
+                if (inputString === null) {
+                    break;
+                }
+                
+                let marks = parseFloat(inputString);
+                
+                // Validate if marks is a number
+                if (isNaN(marks)) {
+                    alert("Invalid marks. Please enter a valid number.");
+                    i--; // Decrement to ask for the same subject again
+                    continue;
+                }
+
+                // Step 3: Conditions
+                // If marks = 0 -> skip using continue
+                if (marks === 0) {
+                    continue;
+                }
+                
+                // If marks > 100 -> stop using break
+                if (marks > 100) {
+                    break;
+                }
+
+                // Add to total
+                totalMarks = totalMarks + marks;
+            }
+
+            // Step 4: Calculate total marks is completed through the loop
+
+            // Step 5: Calculate CGPA
+            // CGPA = Total Marks / Number of Subjects / 10
+            let cgpa = totalMarks / numSubjects / 10;
+
+            // Step 6: Assign Grade using switch
+            let grade = "";
+            
+            // Using switch statement with true to evaluate boolean conditions
+            switch (true) {
+                case (cgpa >= 9):
+                    grade = "Grade A";
+                    break;
+                case (cgpa >= 8):
+                    grade = "Grade B";
+                    break;
+                case (cgpa >= 7):
+                    grade = "Grade C";
+                    break;
+                case (cgpa >= 6):
+                    grade = "Grade D";
+                    break;
+                default:
+                    grade = "Grade F";
+                    break;
+            }
+
+            // Show output on the same page
+            document.getElementById("out-marks").innerText = totalMarks;
+            document.getElementById("out-cgpa").innerText = cgpa.toFixed(2);
+            document.getElementById("out-grade").innerText = grade;
+            
+            // Make the result box visible
+            document.getElementById("result").style.display = "block";
+        }
+    </script>
+</body>
+</html>

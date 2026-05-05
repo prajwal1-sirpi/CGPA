@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculate CGPA - CGPA Calculator</title>
+    <style>
+        /* Dark Mode UI */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #121212 0%, #1e1e2f 100%);
+            color: #e0e0e0;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            width: 95%;
+            max-width: 900px;
+            margin: 40px auto;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap; /* Allows stacking on mobile devices */
+        }
+
+        .card {
+            background: #1e1e1e;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            flex: 1;
+            min-width: 320px;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+        
+        h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #ff8a65;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        p.info {
+            color: #aaaaaa;
+            margin-bottom: 25px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        #inputs-container {
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 15px;
+        }
+        
+        #inputs-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #inputs-container::-webkit-scrollbar-thumb {
+            background-color: #ff8a65;
+            border-radius: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #aaaaaa;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #2c2c2c;
+            color: #ffffff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff8a65;
+            box-shadow: 0 0 8px rgba(255, 138, 101, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff8a65 0%, #e64a19 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: opacity 0.3s, transform 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        
+        .restart-link {
+            display: block;
+            margin-top: 20px;
+            color: #ff8a65;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .restart-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Report Card Layout Specific Styles */
+        .report-card {
+            border-top: 6px solid #ff8a65;
+        }
+        .report-header {
+            text-align: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .report-header h3 {
+            margin: 0;
+            color: #e0e0e0;
+            font-weight: normal;
+            font-size: 18px;
+        }
+        .report-header span.student-name {
+            color: #ff8a65;
+            font-weight: bold;
+        }
+        
+        .subject-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+            text-align: left;
+        }
+        .subject-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #444;
+            color: #cccccc;
+            font-size: 15px;
+        }
+        .subject-list li span {
+            font-weight: bold;
+            color: #e0e0e0;
+        }
+
+        .report-summary {
+            background-color: #2c2c2c;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: left;
+            border-left: 5px solid #ff8a65;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: #cccccc;
+        }
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+        .summary-item span {
+            font-weight: 800;
+            color: #ff8a65;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Left Side: Report Card (Hidden until Calculate is clicked) -->
+        <div class="card report-card" id="report-card" style="display: none;">
+            <div class="report-header">
+                <h2>Report Card</h2>
+                <h3>Student: <span class="student-name" id="display-student-name">Unknown</span></h3>
+            </div>
+            
+            <ul id="report-subjects-list" class="subject-list">
+                <!-- Subject-wise marks will be injected here via loop -->
+            </ul>
+
+            <div class="report-summary">
+                <div class="summary-item">Total Marks: <span id="out-marks">0</span></div>
+                <div class="summary-item">CGPA: <span id="out-cgpa">0.00</span></div>
+                <div class="summary-item">Grade: <span id="out-grade">-</span></div>
+            </div>
+        </div>
+
+        <!-- Right Side: Input Form -->
+        <div class="card form-card">
+            <h2>Enter Marks</h2>
+            <p class="info" id="subject-info">Loading...</p>
+            
+            <div id="inputs-container"></div>
+            
+            <button id="calc-btn" onclick="calculateResults()">Calculate CGPA</button>
+            <a href="subjects.html" class="restart-link">← Go back</a>
+        </div>
+
+    </div>
+
+    <script>
+        let storedSubjects = localStorage.getItem("totalSubjects");
+        let numSubjects = 0;
+        
+        // Retrieve student name from login
+        let studentName = localStorage.getItem("studentName");
+        if (studentName !== null && studentName !== "") {
+            document.getElementById("display-student-name").innerText = studentName;
+        }
+
+        // Generate inputs on load
+        if (storedSubjects !== null && storedSubjects !== "") {
+            numSubjects = parseInt(storedSubjects);
+            
+            document.getElementById("subject-info").innerText = "Enter your marks for " + numSubjects + " subjects. (0 to skip, >100 to stop)";
+            
+            let inputsHTML = "";
+            for (let i = 1; i <= numSubjects; i++) {
+                inputsHTML = inputsHTML + '<div class="input-group">';
+                inputsHTML = inputsHTML + '<label for="subject-' + i + '">Subject ' + i + '</label>';
+                inputsHTML = inputsHTML + '<input type="number" id="subject-' + i + '" placeholder="Enter marks">';
+                inputsHTML = inputsHTML + '</div>';
+            }
+            
+            document.getElementById("inputs-container").innerHTML = inputsHTML;
+            
+        } else {
+            document.getElementById("subject-info").innerText = "No subjects specified. Please go back.";
+            document.getElementById("calc-btn").style.display = "none";
+        }
+
+        function calculateResults() {
+            let totalMarks = 0;
+            let subjectsListHTML = "";
+
+            // Step 1: Use loop to retrieve marks and build subject-wise list
+            for (let i = 1; i <= numSubjects; i++) {
+                let inputVal = document.getElementById("subject-" + i).value;
+                
+                if (inputVal === "") {
+                    inputVal = "0";
+                }
+
+                let marks = parseFloat(inputVal);
+
+                if (isNaN(marks) || marks < 0) {
+                    alert("Invalid marks in Subject " + i + ". Please enter a valid number.");
+                    return; 
+                }
+
+                // Step 2: Conditions
+                if (marks === 0) {
+                    // Skip calculation, but show skipped on report card
+                    subjectsListHTML = subjectsListHTML + "<li>Subject " + i + " <span>Skipped</span></li>";
+                    continue;
+                }
+                
+                if (marks > 100) {
+                    // Stop calculation, show invalid on report card
+                    subjectsListHTML = subjectsListHTML + "<li>Subject " + i + " <span>Invalid (>100)</span></li>";
+                    break;
+                }
+
+                // Add to report card list and total marks
+                subjectsListHTML = subjectsListHTML + "<li>Subject " + i + " <span>" + marks + "</span></li>";
+                totalMarks = totalMarks + marks;
+            }
+
+            // Step 4: Calculate CGPA
+            let cgpa = totalMarks / numSubjects / 10;
+            let grade = "";
+            
+            // Step 5: Switch logic
+            switch (true) {
+                case (cgpa >= 9):
+                    grade = "A";
+                    break;
+                case (cgpa >= 8):
+                    grade = "B";
+                    break;
+                case (cgpa >= 7):
+                    grade = "C";
+                    break;
+                case (cgpa >= 6):
+                    grade = "D";
+                    break;
+                default:
+                    grade = "F";
+                    break;
+            }
+
+            // Update Report Card UI Elements
+            document.getElementById("report-subjects-list").innerHTML = subjectsListHTML;
+            document.getElementById("out-marks").innerText = totalMarks;
+            document.getElementById("out-cgpa").innerText = cgpa.toFixed(2);
+            document.getElementById("out-grade").innerText = grade;
+            
+            // Display the report card layout
+            document.getElementById("report-card").style.display = "block";
+        }
+    </script>
+</body>
+</html>
